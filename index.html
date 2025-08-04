@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Portal Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .dashboard {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-header p {
+            opacity: 0.9;
+            font-size: 18px;
+        }
+
+        .dashboard-content {
+            padding: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .referral-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .donations-card {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .rewards-section {
+            margin-top: 30px;
+        }
+
+        .rewards-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .reward-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .reward-item:hover {
+            transform: translateX(5px);
+        }
+
+        .reward-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .reward-item p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .reward-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .unlocked {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .locked {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .leaderboard-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .rewards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Mock Backend API
+        const mockAPI = {
+            // Simulate user authentication
+            login: (email, password) => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve({
+                            success: true,
+                            user: {
+                                id: 1,
+                                name: email.split('@')[0],
+                                email: email,
+                                referralCode: `${email.split('@')[0]}2025`
+                            }
+                        });
+                    }, 1000);
+                });
+            },
+
+            // Get user dashboard data
+            getDashboardData: (userId) => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve({
+                            user: {
+                                name: localStorage.getItem('userName') || 'John Doe',
+                                referralCode: localStorage.getItem('userCode') || 'johndoe2025'
+                            },
+                            stats: {
+                                totalDonations: 2450,
+                                referrals: 12,
+                                rank: 5
+                            },
+                            rewards: [
+                                { id: 1, title: 'First Donation', description: 'Raise your first $100', threshold: 100, unlocked: true },
+                                { id: 2, title: 'Rising Star', description: 'Raise $500 total', threshold: 500, unlocked: true },
+                                { id: 3, title: 'Community Leader', description: 'Raise $1000 total', threshold: 1000, unlocked: true },
+                                { id: 4, title: 'Fundraising Hero', description: 'Raise $2500 total', threshold: 2500, unlocked: false },
+                                { id: 5, title: 'Champion', description: 'Raise $5000 total', threshold: 5000, unlocked: false }
+                            ]
+                        });
+                    }, 800);
+                });
+            },
+
+            // Get leaderboard data
+            getLeaderboard: () => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve([
+                            { rank: 1, name: 'Sarah Chen', donations: 4250, referrals: 18 },
+                            { rank: 2, name: 'Mike Johnson', donations: 3890, referrals: 15 },
+                            { rank: 3, name: 'Emma Davis', donations: 3200, referrals: 22 },
+                            { rank: 4, name: 'Alex Rodriguez', donations: 2980, referrals: 14 },
+                            { rank: 5, name: localStorage.getItem('userName') || 'John Doe', donations: 2450, referrals: 12 },
+                            { rank: 6, name: 'Lisa Wang', donations: 2100, referrals: 9 },
+                            { rank: 7, name: 'David Brown', donations: 1950, referrals: 11 },
+                            { rank: 8, name: 'Jessica Lee', donations: 1800, referrals: 8 }
+                        ]);
+                    }, 600);
+                });
+            }
+        };
+
+        // Login Component
+        function LoginForm({ onLogin, isLogin, setIsLogin }) {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                
+                try {
+                    const result = await mockAPI.login(email, password);
+                    if (result.success) {
+                        localStorage.setItem('userName', result.user.name);
+                        localStorage.setItem('userCode', result.user.referralCode);
+                        onLogin(result.user);
+                    }
+                } catch (error) {
+                    console.error('Login failed:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="auth-container">
+                    <div className="auth-card">
+                        <h2>{isLogin ? 'Welcome Back!' : 'Join Our Mission'}</h2>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>Email</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required
+                                    placeholder="intern@company.com"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Password</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                    placeholder="••••••••"
+                                />
+                            </div>
+                            <button type="submit" className="btn" disabled={loading}>
+                                {loading ? 'Please wait...' : (isLogin ? 'Sign In' : 'Sign Up')}
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => setIsLogin(!isLogin)}
+                            >
+                                {isLogin ? 'Need an account? Sign Up' : 'Have an account? Sign In'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ user, onLogout }) {
+            const [activeTab, setActiveTab] = useState('dashboard');
+            const [dashboardData, setDashboardData] = useState(null);
+            const [leaderboardData, setLeaderboardData] = useState([]);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                loadDashboardData();
+                if (activeTab === 'leaderboard') {
+                    loadLeaderboardData();
+                }
+            }, [activeTab]);
+
+            const loadDashboardData = async () => {
+                try {
+                    const data = await mockAPI.getDashboardData(user.id);
+                    setDashboardData(data);
+                } catch (error) {
+                    console.error('Failed to load dashboard data:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const loadLeaderboardData = async () => {
+                try {
+                    const data = await mockAPI.getLeaderboard();
+                    setLeaderboardData(data);
+                } catch (error) {
+                    console.error('Failed to load leaderboard data:', error);
+                }
+            };
+
+            if (loading) {
+                return (
+                    <div className="container">
+                        <div className="dashboard">
+                            <div className="dashboard-header">
+                                <h1>Loading...</h1>
+                                <p>Getting your latest stats</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <button className="logout-btn" onClick={onLogout}>
+                        Logout
+                    </button>
+                    
+                    <div className="dashboard">
+                        <div className="dashboard-header">
+                            <h1>Welcome back, {dashboardData.user.name}! 🎉</h1>
+                            <p>Keep up the amazing fundraising work!</p>
+                        </div>
+
+                        <div className="dashboard-content">
+                            <div className="nav-tabs">
+                                <button
+                                    className={`nav-tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('dashboard')}
+                                >
+                                    Dashboard
+                                </button>
+                                <button
+                                    className={`nav-tab ${activeTab === 'leaderboard' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('leaderboard')}
+                                >
+                                    Leaderboard
+                                </button>
+                            </div>
+
+                            {activeTab === 'dashboard' && (
+                                <>
+                                    <div className="stats-grid">
+                                        <div className="stat-card referral-card">
+                                            <h3>Your Referral Code</h3>
+                                            <div className="value">{dashboardData.user.referralCode}</div>
+                                            <p>Share with friends!</p>
+                                        </div>
+                                        <div className="stat-card donations-card">
+                                            <h3>Total Donations Raised</h3>
+                                            <div className="value">${dashboardData.stats.totalDonations.toLocaleString()}</div>
+                                            <p>Keep it up! 💪</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <h3>Referrals Made</h3>
+                                            <div className="value">{dashboardData.stats.referrals}</div>
+                                            <p>People you've helped join</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <h3>Current Rank</h3>
+                                            <div className="value">#{dashboardData.stats.rank}</div>
+                                            <p>Out of all interns</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="rewards-section">
+                                        <h2>🏆 Rewards & Achievements</h2>
+                                        <div className="rewards-grid">
+                                            {dashboardData.rewards.map(reward => (
+                                                <div key={reward.id} className="reward-item">
+                                                    <h4>{reward.title}</h4>
+                                                    <p>{reward.description}</p>
+                                                    <span className={`reward-status ${reward.unlocked ? 'unlocked' : 'locked'}`}>
+                                                        {reward.unlocked ? '✅ Unlocked' : `🔒 Need $${reward.threshold}`}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+
+                            {activeTab === 'leaderboard' && (
+                                <div>
